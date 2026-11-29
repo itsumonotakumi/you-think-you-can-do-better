@@ -33,7 +33,7 @@ YTCDB_AUDIO=optional npm run validate && YTCDB_AUDIO=optional npm run build:data
 ## 次にやること
 
 - 未実装: #11 情報収集の駆け引き、#12 ロールをまたぐ真相、#13 今日の事件
-- 人の判断・作業が要るもの: 根拠データの原典確認、内容の最終通読、プレイテスト、本番 D1 のマイグレーション `0003` の適用確認
+- 人の判断・作業が要るもの: 根拠データの原典確認、内容の最終通読、プレイテスト
 
 一覧は [docs/spec/07-development-guide.md](docs/spec/07-development-guide.md) の 6 章。
 

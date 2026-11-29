@@ -281,7 +281,8 @@ Cloudflare Pages Functions（functions/api/*.ts）
 
 - Cloudflare Pages のプロジェクト名: `yattemite`。公開 URL: `https://yattemite.pages.dev`
 - D1 `yattemite-ranking`（APAC）作成済み。`database_id` は `wrangler.toml` に設定済み
-- `0001`・`0002` は本番に適用済み。**`0003_play_delete.sql` の本番適用は、記録上「デプロイ前に実行する」とあるだけで、適用済みかは未確認**。作業前に `npx wrangler d1 migrations list yattemite-ranking --remote` で確認すること
+- `0001`〜`0003` は本番に適用済み（2026-11-29 に本番の `d1_migrations` テーブルで確認。`0001`・`0002` は 2026-11-14 01:06:58、`0003` は 2026-11-14 14:28:15 に適用）
+- D1 は **Takumin@takulog.info のアカウント（`4e2215db3bdd1bfd1813527f75792e34`）** にある。`wrangler.toml` の `account_id` でこのアカウントを指定しているので、別のアカウントで `wrangler` にログインしていると 7403（権限が無い）で止まる
 - `TURNSTILE_SECRET`・`IP_HASH_SECRET` 設定済み。Turnstile のサイトキー作成済み
 
 デプロイ手順は [06-build-test-deploy.md](06-build-test-deploy.md) を参照。

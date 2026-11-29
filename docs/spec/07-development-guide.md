@@ -114,6 +114,7 @@ YTCDB_AUDIO=optional npm run dev          # 画面を見る
 | trigger が `{ at: after }` で `choice` の無い声 | どの選択の後にも毎回出る |
 | シナリオを足したのにランキング登録が 404 | `functions/_lib/scenarios.ts` に import を足していない |
 | ランキングのエラーが全部 `network` になる | ブラウザ側が 2xx 以外の応答を一律に `null` として扱うため（[05-ranking-api.md](05-ranking-api.md) 8 節） |
+| `wrangler` の D1 操作が 7403・7404 で失敗する | 別のアカウントでログインしている。D1 は takulog のアカウントにある（[05-ranking-api.md](05-ranking-api.md) 10 節）。ふだんのブラウザが別アカウントでログイン済みだと `wrangler login` がそちらに紐づくので、`wrangler login --browser=false` で出た URL をシークレットウィンドウで開く |
 | `ALLOW_NO_TURNSTILE` を `wrangler.toml` に書く | 本番でボット対策が無効になる。`.dev.vars` にだけ書く |
 | `wrangler.toml` の `REQUIRE_TURNSTILE` を `false` にしても変わらない | コードが参照していない |
 | `pressEnabled: false` のロール | エンディング前処理が画面側で走らない可能性がある（[02-engine.md](02-engine.md) 9 節） |
@@ -151,7 +152,6 @@ YTCDB_AUDIO=optional npm run dev          # 画面を見る
 | 根拠データの原典確認 | `references/references.yaml` の条文番号・版・日付を、人が原典で確認する（全 37 件。`checkedAt` は作成日のままである） |
 | 内容の最終通読 | No.1〜No.10 は AI によるレビュー（`docs/reviews/`）と修正を実施済み。人による最終の通読は未実施。**No.11〜No.16 はレビューの記録が無い** |
 | プレイテスト | 配点の手触り、所要時間の確認（[../plan/test-plan-ja.md](../plan/test-plan-ja.md) 9 章） |
-| 本番 D1 の `0003` | 適用済みかどうかが記録に無い。`npx wrangler d1 migrations list yattemite-ranking --remote` で確認する |
 | 音声素材の規約の再確認 | 2027-11-08 までに全 28 件（[06-build-test-deploy.md](06-build-test-deploy.md) 5 節） |
 | 英語の本文 | 未作成。作る場合は各シナリオの `languages` に `en` を足し、すべての Localized の `en` を埋める（C14 が欠けを検出する） |
 | クリックジャッキング対策 | GitHub Pages ではレスポンスヘッダを付けられない。Cloudflare 版は `_headers` ファイルで対応できるが未対応 |
