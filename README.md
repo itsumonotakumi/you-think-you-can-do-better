@@ -77,8 +77,8 @@ ITセキュリティへの理解を促すためのツールです。インシデ
 
 ```sh
 npm ci
-npm run build:data   # シナリオの YAML から画面用のデータを作る
-npm run dev
+YTCDB_AUDIO=optional npm run build:data   # シナリオの YAML から画面用のデータを作る（音声ファイルが無いクローンでは必須）
+YTCDB_AUDIO=optional npm run dev
 ```
 
 ## 免責

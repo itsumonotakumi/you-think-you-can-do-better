@@ -32,7 +32,7 @@
 | `buildReport(state, scenario)` | `report.ts` | 振り返りレポートを組み立てる |
 | `HARD_SECONDS` / `decisionSeconds(scale)` / `timeoutChoice(point)` | `mode.ts` | 本番モード（hard）の制限時間と時間切れ時の選択 |
 
-`index.ts` に含まれない補助: `endingFor`（`ending.ts`。ランクに対応する文章と BGM）、`pressQuestions` / `currentQuestion`（`press.ts`）、`allDetailItems`（`report.ts`）、`conditionMet`（`events.ts`）。画面や検査ツールは個別ファイルから直接 import している。
+`index.ts` に含まれない補助: `endingFor`（`ending.ts`。ランクに対応する文章と BGM）、`pressQuestions` / `currentQuestion`（`press.ts`）、`allDetailItems`（`report.ts`）、`conditionMet`（`events.ts`）、`salesForecast`（`scoring.ts`。売上見通しだけを計算。`ending.ts` からも再公開）。画面や検査ツールは個別ファイルから直接 import している。
 
 `StepResult` は `{ state, cues, next }`。`next` は次に画面が出すもの。
 

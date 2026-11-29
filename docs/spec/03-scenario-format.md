@@ -204,7 +204,7 @@ locales/<lang>/ui/*.yaml             画面の文言（achievements, common, hea
 
 - `<lang>` は `ja` と `en`。**両方に同じキーが必要**（片方だけだと C14 エラー）。
 - ネストしたキーは `a.b.c` の形に平坦化される。別ファイルに同じキーがあるとエラー（C17）。
-- `notices.yaml` のキーは `notice.criminal` の形で書き、ビルド時に先頭の `notice.` を外す。
+- `notices.yaml` のキーは `criminal` の形で書く（`notice.criminal` のように `notice.` を付けてもよい。ビルド時に先頭の `notice.` を外す）。
 
 ## 6. 音声素材の台帳（`audio/audio-manifest.yaml`）
 
@@ -256,8 +256,8 @@ locales/<lang>/ui/*.yaml             画面の文言（achievements, common, hea
 | C20 | 実在企業との比較表現（例「◯◯社より早い」） | エラー |
 | C21 | `scenario.yaml` に `notices` を書いていない。各言語に注記 `score` がある | エラー |
 | C22 | 音声素材の台帳（6 節）。台帳にあるファイルの実在、台帳に無い音声ファイル | エラー |
-| C23 | 最高点の選択肢の文章が、他の選択肢の最長の 1.3 倍以上（長さで正解が分かってしまう） | 警告 |
-| C24 | 最高点の選択肢の位置が同じ番号に 50% 以上集まっている（位置で正解が分かってしまう） | 警告 |
+| C23 | 最高点の選択肢（文案の選択枠も含む）の文章が、他の選択肢の最長の 1.3 倍以上（長さで正解が分かってしまう） | 警告 |
+| C24 | 最高点の選択肢（文案の選択枠も含む）の位置が同じ番号に 50% 以上集まっている（位置で正解が分かってしまう） | 警告 |
 | C25 | `lesson`・`explain` の日本語が欠けている | 警告 |
 | C26 | `headlines` のキーが S〜D で、値が Localized | エラー |
 
@@ -285,7 +285,7 @@ C22 の「台帳にあるファイルの実在」は、環境変数 `YTCDB_AUDIO
 
 - 全角・半角、大文字・小文字、空白、記号の違いを吸収して部分一致で調べる。
 - 最低件数を下回るとエラー（リストを空にして検査を無効化できないようにするため）。
-- 根拠データの `title`・`issuer`、音声素材の `author`・`creditText` は実名が入るので対象外。
+- 根拠データの `title`・`issuer`、音声素材の `author`・`creditText`、画面の製品名（`sa.title.product`）は実名が入るので対象外（根拠データの `summary` は対象）。
 - **新しいシナリオで、下敷きにした実在の事件の社名や製品名があれば、このリストに足す。**
 
 ## 8. ビルド（`npm run build:data`）
@@ -300,18 +300,18 @@ C22 の「台帳にあるファイルの実在」は、環境変数 `YTCDB_AUDIO
 | `src/data/locales.json` | `{ ja: { strings, notices }, en: { strings, notices } }` |
 | `src/data/audio.json` | 音声素材の台帳 |
 
-**`src/data/*.json` が無いと、画面・単体テスト・`functions/` のどれも動かない。** クローンした直後は、まず `npm run build:data` を実行する。
+**`src/data/*.json` が無いと、画面・単体テスト・`functions/` のどれも動かない。** クローンした直後は、まず `YTCDB_AUDIO=optional npm run build:data` を実行する（音声ファイルが無いため）。
 
 ## 9. シナリオを追加する手順
 
 1. `scenarios/noNN-<名前>/scenario.yaml` と `roles/` の 4 ファイルを作る（既存のシナリオを写して直すのが早い。入門編の `no16-hajime` が最も短い）。
 2. 新しい根拠が要るなら `references/references.yaml` に足す。
 3. 下敷きにした事件の実名を `tools/validate/denylist.yaml` に足す。
-4. `npm run validate` を通す（エラー 0 件。警告は内容を見て判断する）。
+4. `YTCDB_AUDIO=optional npm run validate` を通す（エラー 0 件。警告は内容を見て判断する）。
 5. **`functions/_lib/scenarios.ts` に import を 1 行足し、`ALL` 配列に入れる**（足さないと、そのシナリオのランキング登録が 404 になる）。
 6. 挿絵を足すなら `public/illustrations/` に規約どおりの名前で置く（[04-frontend.md](04-frontend.md)）。無くても動く。
 7. シナリオ用の単体テストを `tests/unit/noNN-<名前>/` に足す（既存の `tests/unit/no16-hajime/` などが手本）。
-8. `npm run build:data && npm test && npm run check` を通す。
+8. `YTCDB_AUDIO=optional npm run build:data && npm test && npm run check` を通す。
 9. 内容のレビュー（法令・権利・名誉毀損の観点）を行い、結果を `docs/reviews/<id>.md` に残す。観点は [../plan/test-plan-ja.md](../plan/test-plan-ja.md) の 7・8 章。
 
 ## 10. シナリオの内容で守ること

@@ -14,14 +14,14 @@
 
 ```sh
 npm ci
-npm run build:data
-npm run dev
+YTCDB_AUDIO=optional npm run build:data   # 音声ファイルが無いクローンでは必須
+YTCDB_AUDIO=optional npm run dev
 ```
 
 変更後の確認:
 
 ```sh
-YTCDB_AUDIO=optional npm run validate && npm run build:data && npm test && npm run check && npx vite build
+YTCDB_AUDIO=optional npm run validate && YTCDB_AUDIO=optional npm run build:data && npm test && npm run check && npx vite build
 ```
 
 ## 現在の状態

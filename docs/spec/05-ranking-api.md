@@ -24,7 +24,7 @@ Cloudflare Pages Functions（functions/api/*.ts）
 
 - **点数はクライアントから受け取らない。** サーバーが同じエンジンで選択の並びを再生し、点数とランクを決める。
 - **登録は初回だけ。** 同じ端末 ID・シナリオ・ロール・モードの 2 件目以降は登録せず、保存済みの記録の順位だけを返す。
-- **有料機能を使わない。** D1・Cache API・Turnstile の無料範囲に収める。優先順位は「開発コスト（無料枠）＞ セキュリティ ＞ 品質」。
+- **有料機能を使わない。** D1・Cache API・Turnstile の無料範囲に収める。優先順位は「開発コスト（無料枠）＞ セキュリティ ＞ 品質 ＞ 開発速度」（[07-development-guide.md](07-development-guide.md) 2 節）。
 - **生の IP アドレスを保存しない。** 秘密鍵で HMAC-SHA256 にした値だけを、最長 48 時間持つ。
 
 ## 2. エンドポイント
@@ -156,6 +156,8 @@ Cloudflare Pages Functions（functions/api/*.ts）
 | `press_out_of_order` / `press_answer_unavailable` | 記者会見の質問の順序が合わない・選べないはずの回答 |
 | `extra_choices` / `extra_drafts` / `extra_press` | 余分な選択が付いている |
 | `too_many_steps` / `unexpected_step` / `replay_failed` | 再生が 500 手で終わらない・想定外・エンジンが例外を投げた |
+
+このほか `replaySubmission` は `scenario_version_mismatch` も返しうるが、`plays.ts` がその前に版を照合して 409 を返すため、HTTP の応答としては現れない。
 
 シナリオのデータは `functions/_lib/scenarios.ts` が `src/data/scenarios/*.json` を静的に import する。**シナリオを追加したら、このファイルに import を 1 行足す必要がある**（Pages Functions は esbuild で束ねるので `import.meta.glob` を使えない。足し忘れは `tests/unit/fix-rank-api/scenarios.test.ts` が検出する）。
 

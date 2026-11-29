@@ -6,10 +6,12 @@
 
 ```sh
 npm ci
-npm run build:data                       # 生成データを作る（必須）
-npm test                                 # 単体テストが通ることを確認
-npm run dev                              # 画面を見る
+YTCDB_AUDIO=optional npm run build:data   # 生成データを作る（必須）
+npm test                                  # 単体テストが通ることを確認
+YTCDB_AUDIO=optional npm run dev          # 画面を見る
 ```
+
+公開リポジトリに音声ファイルは入っていない。`YTCDB_AUDIO=optional` を付けないと `validate`・`build:data` が C22 で止まる（[06-build-test-deploy.md](06-build-test-deploy.md) 5 節）。
 
 読む順番:
 
@@ -69,12 +71,12 @@ npm run dev                              # 画面を見る
 3. `tests/unit/golden/golden.test.ts` が通ることを確認する。期待値を変えるのは、仕様を意図して変えるときだけ。
 4. 採点が変わるなら、**全シナリオの `version` を上げる**（サーバー再生の点数が変わるため）。3.2 と同じ影響が全シナリオに出る。
 5. `PlayState` に項目を足したら、`src/storage/index.ts` の `isPlayState` を直す。古い保存を読めるよう、新しい項目は省略可にする。
-6. `npm run validate`（経路検査）と `npm test` を通す。
+6. `YTCDB_AUDIO=optional npm run validate`（経路検査）と `npm test` を通す。
 
 ### 3.4 画面・文言を変える
 
 1. 文言は `locales/ja/ui/*.yaml` と `locales/en/ui/*.yaml` の両方に足す。
-2. `npm run build:data` をやり直す（文言は生成された JSON から読む）。
+2. `YTCDB_AUDIO=optional npm run build:data` をやり直す（文言は生成された JSON から読む）。
 3. `npm run check`（型検査）と `npm test` を通す。画面の動きを変えたら `npm run test:e2e` も通す。
 4. E2E は `data-screen` 属性と画面の構造に依存している。属性や主要なボタンの構造を変えたら `tests/e2e/helpers.ts` を直す。
 5. `.svelte` のソースの文字列を確認している単体テスト（`*/source.test.ts`）がある。リファクタリングで落ちたら、テストの意図（何を保証したかったか）を読んでから直す。
@@ -102,7 +104,7 @@ npm run dev                              # 画面を見る
 | 落とし穴 | 内容 |
 | --- | --- |
 | `src/data/*.json` が無い・古い | 画面もテストも `functions/` も、生成された JSON を読む。YAML を変えたら `npm run build:data` |
-| 音声ファイルが無くて `validate` が失敗 | `YTCDB_AUDIO=optional` を付ける |
+| 音声ファイルが無くて `validate`・`build:data` が失敗 | `YTCDB_AUDIO=optional` を付ける（C22 の免除。公開リポジトリに音声は入っていない） |
 | `$state` のプロキシをエンジンに渡す | `structuredClone` が失敗する。`$state.snapshot()` を通す |
 | i18n の初期化の順番 | `main.ts` で mount より前に初期化する。順番を崩すと全文言が「未翻訳」になる |
 | YAML の引用符 | 文章に `:` や `#`、先頭の `-` などがあると、意図しない解釈になる。迷ったら引用符で囲む。`version: '1.0.0'` も文字列にする |
@@ -124,7 +126,7 @@ npm run dev                              # 画面を見る
 - 収録: 16 シナリオ × 4 ロール。画面 S01〜S13。日本語・英語の画面文言。
 - 実装済みの追加機能: シェア（#6）、ランキング（#7）、新聞見出し（#8）、称号（#9）、本番モード（#10）、新シナリオ 6 本（#14〜#19）、ミュートボタン、再読み込みでの復元、場面の挿絵。
 - 公開: GitHub Pages 版（ランキング無し）、Cloudflare 版（`yattemite.pages.dev`、ランキング有り）。
-- `main` は clean。最新のコミットは「ランキングの同一オリジン対応と画面遷移時の先頭スクロールを修正」。
+- 最新のコミットは仕様書（`docs/`）の追加。作業ツリーの状態は人によって違うので `git status` で確認する。
 
 ## 6. 残っている作業
 
@@ -140,7 +142,7 @@ npm run dev                              # 画面を見る
 
 ### 6.2 Issue の整理
 
-Issue #6〜#10 と #14〜#19 は、実装が `main` に入っているのに **open のまま** である。閉じてよいかを人に確認する。
+実装済みの Issue #6〜#10 と #14〜#19 は 2026-11-29 に閉じた。open なのは未実装の #11〜#13 だけである。
 
 ### 6.3 人の判断・作業が要るもの
 
@@ -174,7 +176,7 @@ Issue #6〜#10 と #14〜#19 は、実装が `main` に入っているのに **o
 
 - `src/engine/types.ts` を先に「共有契約」として固定し、エンジン・画面・検査ツール・シナリオを別々のエージェントが同時に書いた。
 - 各エージェントは `tools/dev/run-agent.sh <名前> <指示書>` で、git worktree（`.worktrees/<名前>`）とブランチ `agent/<名前>` の中で動く。指示書は `.worktrees/_prompts/`（git 管理外）に置く。
-- 終わったら `main` に `--no-ff` でマージし、`npm run validate && npm run build:data && npx vitest run && npx svelte-check && npx vite build` で確認する。
+- 終わったら `main` に `--no-ff` でマージし、`YTCDB_AUDIO=optional npm run validate && YTCDB_AUDIO=optional npm run build:data && npx vitest run && npx svelte-check && npx vite build` で確認する。
 
 この方法を続ける必要はない。1 人（1 エージェント）で順に進めてもよい。その場合も、[06-build-test-deploy.md](06-build-test-deploy.md) 2 節の確認コマンドは変更のたびに通すこと。
 

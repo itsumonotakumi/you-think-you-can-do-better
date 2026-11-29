@@ -13,9 +13,11 @@
 
 ```sh
 npm ci
-npm run build:data   # src/data/*.json を作る。これが無いと画面もテストも動かない
-npm run dev          # 開発サーバー
+YTCDB_AUDIO=optional npm run build:data   # 音声ファイルが無いクローンでは必須（C22 を免除する）
+YTCDB_AUDIO=optional npm run dev          # 開発サーバー（build:data を内側で実行する）
 ```
+
+公開リポジトリに音声ファイルは入っていないため、`YTCDB_AUDIO=optional` を付けないと `build:data` が C22 で止まる（5 節）。
 
 ## 2. npm スクリプト
 
@@ -33,10 +35,10 @@ npm run dev          # 開発サーバー
 変更後の確認（CI と同じ内容）:
 
 ```sh
-YTCDB_AUDIO=optional npm run validate && npm run build:data && npm test && npm run check && npx vite build
+YTCDB_AUDIO=optional npm run validate && YTCDB_AUDIO=optional npm run build:data && npm test && npm run check && npx vite build
 ```
 
-- `YTCDB_AUDIO=optional`: 音声ファイルが手元に無くても、検査 C22 をエラーにしない。**手元と通常の CI では必ず付ける。** 付けないと、台帳にある音声ファイルが 1 つでも無ければ `validate` と `npm run build` が失敗する。
+- `YTCDB_AUDIO=optional`: 音声ファイルが手元に無くても、検査 C22 をエラーにしない。**手元と通常の CI では必ず付ける。** 付けないと、台帳にある音声ファイルが 1 つでも無ければ `validate`・`build:data`・`npm run build` が失敗する。`&&` でつなぐときは、C22 を通るコマンドそれぞれに付ける（先頭に 1 つ書いても後ろのコマンドには効かない）。
 - シナリオや文言を変えたら、`npm test` の前に `npm run build:data` をやり直す（テストは生成された JSON を読む）。
 
 ## 3. テスト
@@ -80,6 +82,7 @@ YTCDB_AUDIO=optional npm run validate && npm run build:data && npm test && npm r
 | 再試行 | CI では 1 回、手元では 0 回 |
 
 - 画面の判定は `data-screen` 属性で行う（文言に依存しない。`tests/e2e/helpers.ts`）。
+- 手元に音声ファイルが無い場合は `YTCDB_AUDIO=optional npm run test:e2e` とする（自動起動する `build:data` が C22 で止まるため）。
 - ランキングの E2E は API をモックする。開発サーバーでは `globalThis.__YTCDB_API_BASE__` で API の向き先を差し替えられる。
 - 記録上の件数は 52 件（2026-11-14 時点）。
 
@@ -174,7 +177,7 @@ npx wrangler pages deploy dist --project-name yattemite
 ### 6.3 Cloudflare 版を手元で動かす
 
 ```sh
-npm run build:data
+YTCDB_AUDIO=optional npm run build:data
 npx wrangler d1 migrations apply yattemite-ranking --local
 
 # .dev.vars（git 管理外）に次を書く
