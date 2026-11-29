@@ -11,3 +11,6 @@ audio/bgm/*
 audio/se/*
 !audio/bgm/.gitkeep
 !audio/se/.gitkeep
+# Cloudflare のローカル開発用（秘密の値を含む）
+.dev.vars
+.wrangler/
