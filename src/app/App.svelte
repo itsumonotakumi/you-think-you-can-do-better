@@ -27,6 +27,7 @@
   import { cueCaptions } from './parts/logic';
   import { showsCaptions } from './parts/captionScreens';
   import CaptionBar from './parts/CaptionBar.svelte';
+  import FlameVignette from './parts/FlameVignette.svelte';
   import MuteButton from './parts/MuteButton.svelte';
   import { saveProgress } from '../storage';
   import { t } from '../i18n';
@@ -56,12 +57,15 @@
   const captionVisible = $derived(showsCaptions($screen));
   const hasCaptions = $derived($captions.length > 0 || $captionHistory.length > 0);
 
+  // 作戦室: 本編・文案作成・記者会見の間は、設定の配色に関係なくダークにする（他の画面は設定どおり）
+  const warRoom = $derived($screen === 'S05' || $screen === 'S06' || $screen === 'S07');
+
   let systemReduce = $state(false);
   let lastStartedAt = '';
 
   $effect(() => {
-    // 設定画面で配色を変えたとき、その場で html に反映する
-    document.documentElement.dataset.theme = $settings.theme;
+    // 設定画面で配色を変えたとき、その場で html に反映する（作戦室の間だけダークに固定）
+    document.documentElement.dataset.theme = warRoom ? 'dark' : $settings.theme;
   });
 
   $effect(() => {
@@ -171,8 +175,13 @@
       class="app font-{$settings.fontSize}"
       class:reduce-motion={$settings.reduceMotion}
       class:has-captions={captionVisible && hasCaptions}
+      class:war-room={warRoom}
     >
       <Current />
+
+      {#if warRoom}
+        <FlameVignette />
+      {/if}
 
       {#if captionVisible && hasCaptions}
         <div class="caption-host">
@@ -227,7 +236,18 @@
   }
   @media (max-width: 640px) {
     .app.has-captions {
-      padding-bottom: 7rem;
+      padding-bottom: 5rem;
+    }
+  }
+  /* PC の本編は 2 列。字幕は右列の下に置き、左列の選択肢に重ねない */
+  @media (min-width: 1024px) {
+    .app.war-room .caption-host {
+      inset: auto 0.75rem 0.75rem auto;
+      width: min(24rem, calc(50vw - 3rem));
+      padding: 0;
+    }
+    .app.war-room .caption-host :global(.caption-bar) {
+      max-width: none;
     }
   }
   /* エンディングを印刷するときは、画面に固定した字幕を出さない */

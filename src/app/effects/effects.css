@@ -44,10 +44,22 @@ html.fx-avalanche body {
   100% { transform: translate3d(0, 0, 0); }
 }
 
-/* 深夜帯。明るさを落として時計を目立たせる */
-html.fx-night body {
-  filter: brightness(0.72) saturate(0.85);
-  transition: filter 0.6s ease;
+/* 深夜帯。画面全体に暗い幕をかけて、時計を目立たせる。
+   body に filter をかけると position: fixed の部品（通知・字幕・ダイアログ）の基準が
+   body に変わってしまうため、固定の幕を重ねる */
+html.fx-night body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  pointer-events: none;
+  background: var(--fx-night-veil);
+  animation: fx-night-in 0.6s ease both;
+}
+
+@keyframes fx-night-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* 早送り。時計が進む間の軽い流れ */

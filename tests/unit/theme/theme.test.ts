@@ -95,7 +95,7 @@ describe('設定の theme', () => {
 
 describe('テーマの適用', () => {
   it('設定変更で html の data-theme を更新する', () => {
-    expect(app).toMatch(/document\.documentElement\.dataset\.theme\s*=\s*\$settings\.theme/);
+    expect(app).toMatch(/document\.documentElement\.dataset\.theme\s*=\s*[^;]*\$settings\.theme/);
   });
 
   it('起動時はマウント前に適用する', () => {

@@ -65,7 +65,7 @@
   }
   @media (max-width: 640px) {
     .mute-button.raised {
-      bottom: 7.5rem;
+      bottom: 5.6rem;
     }
   }
   .mute-button:focus-visible {

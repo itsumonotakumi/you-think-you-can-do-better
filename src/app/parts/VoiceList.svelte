@@ -97,6 +97,8 @@
   }
   .meta {
     display: flex;
+    /* base.css の汎用 .meta は縦並びなので、声の見出しは横並びに戻す */
+    flex-direction: row;
     gap: 0.45rem;
     align-items: center;
     color: var(--muted);
@@ -105,6 +107,9 @@
   .badge {
     display: inline-block;
     min-width: 1.2rem;
+    padding: 0;
+    border-radius: 3px;
+    letter-spacing: normal;
     border: 1px solid var(--line-strong);
     border-radius: 3px;
     text-align: center;

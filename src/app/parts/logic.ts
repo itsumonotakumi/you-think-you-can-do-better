@@ -99,6 +99,76 @@ export function gaugeViews(gauges: Gauges): GaugeItem[] {
   });
 }
 
+// ---------------- 作戦室の演出（正誤・点数を使わない表示だけの計算） ----------------
+
+/** 発生（シナリオの開始）から何時間たったか。切り捨て、負にはしない */
+export function elapsedHours(start: GameTime, now: GameTime): number {
+  return Math.floor(Math.max(0, minutesBetween(start, now)) / 60);
+}
+
+/** 時計の早回し。from から to まで progress（0〜1）の位置の時刻を返す */
+export function interpolateClock(from: GameTime, to: GameTime, progress: number): GameTime {
+  const p = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 1;
+  const a = from.day * 1440 + from.minutes;
+  const b = to.day * 1440 + to.minutes;
+  const abs = Math.round(a + (b - a) * p);
+  return { day: Math.floor(abs / 1440), minutes: ((abs % 1440) + 1440) % 1440 };
+}
+
+/** 期限までの残りの割合（0〜1）。開始から期限までを 1 とする。超過は 0 */
+export function remainingRatio(start: GameTime, due: GameTime, now: GameTime): number {
+  const total = minutesBetween(start, due);
+  const left = minutesBetween(now, due);
+  if (total <= 0 || left <= 0) return 0;
+  return Math.max(0, Math.min(1, left / total));
+}
+
+/** 炎上度に応じた、画面の縁のにじみの段階（0 = 無し）。40 未満は無し */
+export function flameGlowLevel(flame: number): 0 | 1 | 2 | 3 {
+  const v = clampGauge(flame);
+  return v >= 80 ? 3 : v >= 60 ? 2 : v >= 40 ? 1 : 0;
+}
+
+/**
+ * 炎上度から決まる「関連する投稿の数」。炎上度が上がるほど必ず増える（単調増加）。
+ * 乱数・時刻を使わないので、同じ炎上度なら同じ数になる。
+ */
+export function relatedPostCount(flame: number): number {
+  const v = clampGauge(flame);
+  return Math.round(v * v * 1.3 + v * 3);
+}
+
+/** 通知の見た目。電話（boss・vendor）は着信ふう、それ以外は通知ふう。誘導かどうかでは変えない */
+export function toastKind(media: Media): 'call' | 'notice' {
+  return media === 'boss' || media === 'vendor' ? 'call' : 'notice';
+}
+
+/** 深夜帯（22:00〜6:00）の切り替わりの演出キューから、バナーの種類を決める。無ければ null */
+export function nightBanner(cues: readonly Cue[]): 'enter' | 'dawn' | null {
+  let out: 'enter' | 'dawn' | null = null;
+  for (const cue of cues) {
+    if (cue.kind === 'fx' && cue.id === 'night') out = (cue.on ?? true) ? 'enter' : 'dawn';
+  }
+  return out;
+}
+
+export interface TimelineItem {
+  pointId: string;
+  at: GameTime;
+  /** 選んだ行動の文言。見つからなければ null */
+  text: Localized | null;
+}
+
+/** これまでの自分の判断を時刻つきで並べる（点数・正誤は含めない） */
+export function timelineItems(state: PlayState, scenario: Scenario): TimelineItem[] {
+  const points = roleScript(scenario, state.role)?.points ?? [];
+  return state.history.map((record) => {
+    const point = points.find((p) => p.id === record.pointId);
+    const choice = point?.choices.find((c) => c.id === record.choiceId);
+    return { pointId: record.pointId, at: record.at, text: choice?.text ?? null };
+  });
+}
+
 // ---------------- 選択肢 ----------------
 
 /** 数字キー（1〜9）を選択肢の index に変換する。範囲外は null */

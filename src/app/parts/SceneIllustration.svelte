@@ -36,6 +36,12 @@
     background: var(--panel-hover);
     object-fit: cover;
   }
+  /* PC の 2 列では、状況と選択肢が 1 画面に収まるよう横に長く切り取る */
+  @media (min-width: 1024px) {
+    .scene-illustration img {
+      aspect-ratio: 16 / 5;
+    }
+  }
   /* OS の「演出を減らす」設定では base.css がアニメーションを止める */
   @keyframes scene-fade {
     from {

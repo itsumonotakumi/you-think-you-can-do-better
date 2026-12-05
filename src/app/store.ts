@@ -12,6 +12,7 @@ import {
 import type { ResumeScreenId } from '../storage';
 import type { CueCaption, ShownCaption } from './parts/logic';
 import { shiftCaption, versionChanged, withCaptionIds } from './parts/logic';
+import { sealVoices } from './parts/warRoomMemory';
 
 export type ScreenId =
   | 'S01' | 'S02' | 'S03' | 'S04' | 'S05' | 'S06' | 'S07' | 'S08' | 'S09' | 'S10' | 'S11' | 'S12'
@@ -171,6 +172,8 @@ export async function restoreSession(): Promise<void> {
         scenario.set(sc);
         selectedScenarioId.set(state.scenarioId);
         play.set(state);
+        // 再読み込みでは、届いていた声をもう一度通知にしない
+        sealVoices(state);
         queueRestoredBgm(state, sc);
         screen.set(saved.screen === 'S02' ? 'S02' : playScreenOf(state));
         return;

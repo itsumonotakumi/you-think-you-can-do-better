@@ -4,6 +4,17 @@ sb:
     count: "Play {n}"
   clock:
     day: "Day {day}"
+  elapsed: "{hours} h since the incident"
+  night:
+    enter: "Night hours have begun (10 PM to 6 AM)"
+    dawn: "Day has broken (it is past 6 AM)"
+  breaking:
+    tag: "BREAKING"
+    phase: "The situation has moved on: {phase}"
+  timeline:
+    heading: "Incident timeline ({count})"
+    empty: "You have not made any decisions yet."
+    unknown: "(entry not found)"
   phase:
     detect: "Detect"
     contain: "Contain"
@@ -77,6 +88,7 @@ sb:
     heading: "Public voices"
     empty: "No voices yet."
     older: "Earlier voices ({n})"
+    related: "Related posts: about {count}"
   media:
     sns: "SNS"
     news: "News"

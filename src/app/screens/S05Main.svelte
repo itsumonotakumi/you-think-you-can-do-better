@@ -10,7 +10,7 @@
   import { loadTimer, saveProgress, saveTimer } from '../../storage';
   import { applyStep, errorMessage, play, resetCaptions, scenario, screen, settings } from '../store';
   import { isFirstPointInPhase, portrait, sceneImage } from '../illustrations';
-  import { choiceIndexFromKey, nextFreeNoteId, voiceViews } from '../parts/logic';
+  import { choiceIndexFromKey, nextFreeNoteId, relatedPostCount, voiceViews } from '../parts/logic';
   import { orderChoices } from '../parts/shuffle';
   import TopBar from '../parts/TopBar.svelte';
   import Typewriter from '../parts/Typewriter.svelte';
@@ -18,8 +18,12 @@
   import VoiceList from '../parts/VoiceList.svelte';
   import NotePanel from '../parts/NotePanel.svelte';
   import SceneIllustration from '../parts/SceneIllustration.svelte';
+  import Timeline from '../parts/Timeline.svelte';
+  import NoticeLayer from '../parts/NoticeLayer.svelte';
 
   let busy = $state(false);
+  /** 上部バーの高さ。通知の位置と「状況」へのスクロールの余白に使う */
+  let barHeight = $state(0);
   let tab = $state<'voices' | 'notes'>('voices');
   /** 本番モード（#10）: 判断ごとの残り時間と、時間切れで先送りしたことの表示 */
   const TIMER_WARN_SECONDS = 10;
@@ -59,6 +63,9 @@
         .map((n) => n.id)
       : [],
   );
+  /** 炎上度から決まる「関連する投稿の数」（乱数なし。炎上度が上がるほど増える） */
+  const relatedPostsCount = $derived($play ? relatedPostCount($play.gauges.flame) : 0);
+  const relatedPosts = $derived(relatedPostsCount.toLocaleString($settings.lang));
   const hasAttackerVoice = $derived(voices.some((voice) => voice.media === 'attacker'));
 
   // 自分のロールの人物画。画像は飾りなので、無くても進行に影響しない
@@ -85,6 +92,17 @@
     return { src, alt: t('sa.images.scene', { phase: t(`common.phase.${current.phase}`) }) };
   });
 
+  // 段階が変わった最初の判断では、速報ふうの帯で段階名を知らせる（挿絵が無くても出す）
+  const phaseChange = $derived.by(() => {
+    setLang($settings.lang);
+    const state = $play;
+    const current = point;
+    const role = state && $scenario ? $scenario.roles[state.role] : undefined;
+    if (!state || !current || !role) return null;
+    if (!isFirstPointInPhase(role.points, current.id)) return null;
+    return { phase: t(`sb.phase.${current.phase}`) };
+  });
+
   let noteStatus = $state('');
   let voicesNoticeOpen = $state(false);
   let abortOpen = $state(false);
@@ -95,6 +113,13 @@
   $effect(() => {
     // 中断の確認は、まず「プレイを続ける」に焦点を置く（誤って中断しないようにする）
     if (abortOpen) cancelButton?.focus();
+  });
+
+  $effect(() => {
+    // 通知の層は画面の外にあるので、上部バーの高さは html の変数で渡す
+    const root = document.documentElement;
+    root.style.setProperty('--bar-h', `${barHeight}px`);
+    return () => root.style.removeProperty('--bar-h');
   });
 
   $effect(() => {
@@ -308,33 +333,35 @@
   }
 </script>
 
+{#snippet lead()}
+  {#if portraitView?.src}
+    <img
+      class="game-bar__portrait"
+      src={portraitView.src}
+      alt={portraitView.alt}
+      width="480"
+      height="480"
+      loading="lazy"
+      decoding="async"
+      onerror={(event) => {
+        (event.currentTarget as HTMLImageElement).style.display = 'none';
+      }}
+    />
+  {/if}
+{/snippet}
+
+{#snippet trail()}
+  <button type="button" class="abort" onclick={() => (abortOpen = true)}>
+    {t('sb.main.abort.button')}
+  </button>
+{/snippet}
+
 <section class="main" data-screen="S05Main">
   <h1 class="sr-only">{t('sb.main.title')}</h1>
 
-  <div class="game-bar">
-    <div class="game-bar__top">
-      {#if portraitView?.src}
-        <img
-          class="game-bar__portrait"
-          src={portraitView.src}
-          alt={portraitView.alt}
-          width="480"
-          height="480"
-          loading="lazy"
-          decoding="async"
-          onerror={(event) => {
-            (event.currentTarget as HTMLImageElement).style.display = 'none';
-          }}
-        />
-      {/if}
-      <div class="game-bar__actions">
-        <button type="button" class="abort" onclick={() => (abortOpen = true)}>
-          {t('sb.main.abort.button')}
-        </button>
-      </div>
-    </div>
+  <div class="game-bar" bind:clientHeight={barHeight}>
     {#if $play && $scenario}
-      <TopBar play={$play} scenario={$scenario} />
+      <TopBar play={$play} scenario={$scenario} {lead} {trail} />
     {/if}
   </div>
 
@@ -366,6 +393,12 @@
     <!-- 並び: 状況 → 世間の声 → 選択肢（状況を読み、世間の声を見てから選ぶ） -->
     <section class="situation" aria-labelledby="situation-heading">
       <h2 id="situation-heading" tabindex="-1">{t('sb.situation.heading')}</h2>
+      {#if phaseChange}
+        <div class="breaking" data-part="phase-banner">
+          <span class="breaking__tag">{t('sb.breaking.tag')}</span>
+          <span class="breaking__text">{t('sb.breaking.phase', { phase: phaseChange.phase })}</span>
+        </div>
+      {/if}
       {#if sceneView}
         <SceneIllustration src={sceneView.src} alt={sceneView.alt} />
       {/if}
@@ -383,6 +416,7 @@
     </section>
 
     <aside class="side" aria-label={t('sb.main.side')}>
+      <NoticeLayer />
       {#if !hardMode}
         <div class="tabs" role="tablist" aria-label={t('sb.main.side')}>
           <button
@@ -412,7 +446,12 @@
         class:active={hardMode || tab === 'voices'}
         aria-labelledby="tab-voices"
       >
-        <h2>{t('sb.voices.heading')}</h2>
+        <div class="panel-head">
+          <h2>{t('sb.voices.heading')}</h2>
+          {#if relatedPostsCount > 0}
+            <p class="related" data-related-posts>{t('sb.voices.related', { count: relatedPosts })}</p>
+          {/if}
+        </div>
         {#if voicesNoticeOpen}
           <div class="notice" role="note">
             <p>{notice('voices')}</p>
@@ -443,6 +482,9 @@
             onaddnotable={addNotable}
             onaddfree={addFree}
           />
+          {#if $play && $scenario}
+            <Timeline play={$play} scenario={$scenario} />
+          {/if}
         </section>
       {/if}
     </aside>
@@ -511,36 +553,31 @@
     align-items: start;
   }
   .situation {
-    scroll-margin-top: 0.8rem;
+    /* 上部バーが上に貼り付くので、その分だけ余白を取ってからスクロールを止める */
+    scroll-margin-top: calc(var(--bar-h, 0px) + 0.5rem);
   }
   .primary-col {
     display: grid;
     gap: 0.8rem;
     min-width: 0;
   }
+  /* 上部バーは上に貼り付ける（時計・期限・ゲージを常に見せる） */
   .game-bar {
-    display: grid;
-    gap: 0.3rem;
-  }
-  .game-bar__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 0.4rem 0 0.3rem;
+    background: var(--bg);
   }
   .game-bar__portrait {
     display: block;
     flex: 0 0 auto;
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
     border: 1px solid var(--line-strong);
     border-radius: 50%;
     background: var(--panel);
     object-fit: cover;
-  }
-  .game-bar__actions {
-    display: flex;
-    justify-content: flex-end;
   }
   .timer-panel {
     display: grid;
@@ -705,6 +742,60 @@
     color: var(--muted);
     font-size: 0.75rem;
   }
+  /* 速報ふうの帯: 段階が変わった最初の判断で出す。1 回だけ入ってくる（点滅しない） */
+  .breaking {
+    display: flex;
+    align-items: stretch;
+    margin: 0 0 0.6rem;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--danger);
+    color: var(--on-accent);
+    animation: breaking-in 0.45s ease-out both;
+  }
+  .breaking__tag {
+    flex: 0 0 auto;
+    padding: 0.25rem 0.7rem;
+    background: var(--text);
+    color: var(--bg);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+  }
+  .breaking__text {
+    padding: 0.25rem 0.8rem;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+  @keyframes breaking-in {
+    from { transform: translateX(-16px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  :global(.reduce-motion) .breaking {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .breaking {
+      animation: none;
+    }
+  }
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.2rem 0.8rem;
+    margin-bottom: 0.5rem;
+  }
+  .panel-head h2 {
+    margin: 0;
+  }
+  .related {
+    margin: 0;
+    color: var(--text-soft);
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
   .side {
     display: grid;
     gap: 0.6rem;
@@ -742,6 +833,10 @@
   }
   .panel h2 {
     margin-bottom: 0.5rem;
+  }
+  /* 汎用の .panel の上下の余白は、列の中では要らない */
+  .side .panel {
+    margin: 0;
   }
   .notice {
     margin-bottom: 0.5rem;
@@ -793,6 +888,31 @@
     clip: rect(0 0 0 0);
     white-space: nowrap;
     border: 0;
+  }
+  /* PC 幅: 2 列。左に状況と選択肢、右に世間の声と記録。右列は上部バーの下に貼り付く */
+  @media (min-width: 1024px) {
+    .body {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      grid-template-areas:
+        'situation side'
+        'choices side';
+      gap: 0.8rem 1rem;
+    }
+    .situation {
+      grid-area: situation;
+    }
+    .primary-col {
+      grid-area: choices;
+    }
+    .side {
+      grid-area: side;
+      grid-template-columns: minmax(0, 1fr);
+      position: sticky;
+      top: calc(var(--bar-h, 0px) + 0.5rem);
+      max-height: calc(100vh - var(--bar-h, 0px) - 1rem);
+      overflow-y: auto;
+    }
   }
   /* スマートフォン: 世間の声と記録をタブで切り替える */
   @media (max-width: 639px) {

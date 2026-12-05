@@ -57,6 +57,12 @@
   --card-report-line: #4c6b30;
   /* 早送り演出の走査線。白背景では黒、暗い背景では白を使う */
   --fx-stripe: rgba(15, 23, 32, 0.06);
+  /* 炎上度が高いときの画面の縁のにじみ（赤）。R, G, B の数字だけを持つ */
+  --flame-glow-rgb: 179, 65, 46;
+  /* ゲージが変わったときの中立の強調（上がっても下がっても同じ） */
+  --pulse: rgba(31, 95, 153, 0.22);
+  /* 深夜帯に画面を暗くする幕 */
+  --fx-night-veil: rgba(0, 0, 0, 0.28);
   --radius: 10px;
 }
 
@@ -110,6 +116,9 @@
   --card-report: #1a2118;
   --card-report-line: #8fbf9f;
   --fx-stripe: rgba(255, 255, 255, 0.05);
+  --flame-glow-rgb: 226, 90, 70;
+  --pulse: rgba(127, 178, 217, 0.3);
+  --fx-night-veil: rgba(0, 0, 0, 0.28);
   --radius: 10px;
 }
 

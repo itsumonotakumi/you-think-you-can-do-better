@@ -37,7 +37,7 @@
 <div class="caption-bar" data-caption-bar>
   {#if current}
     <div class="captions" role="status" aria-live="polite">
-      <p class="caption current">{label(current)}</p>
+      <p class="caption current" class:is-voice={current.kind === 'voice'}>{label(current)}</p>
     </div>
   {/if}
 
@@ -97,6 +97,24 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .caption.current { animation: none; }
+  }
+  /* スマートフォン: 字幕は 1 行に小さくして、本文と選択肢への重なりを減らす。
+     声の字幕は同じ内容の通知（NoticeLayer）が下に出るので、見えなくする（読み上げには残す） */
+  @media (max-width: 639px) {
+    .caption.current {
+      overflow: hidden;
+      padding: 0.25rem 0.6rem;
+      border-left-width: 4px;
+      font-size: 0.9rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .caption.current.is-voice {
+      opacity: 0;
+    }
+    .history-box {
+      padding: 0.1rem 0.35rem 0.15rem;
+    }
   }
   :global(.reduce-motion) .caption.current {
     animation: none;
