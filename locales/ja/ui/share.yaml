@@ -21,3 +21,6 @@ share.copyFailed: コピーできませんでした。投稿文を選んでコ�
 share.share: 共有する
 share.shareFailed: 共有できませんでした。画像の保存と投稿文のコピーをお使いください。
 share.hint: 画像と投稿文はこの端末の中で作ります。外部には送信しません。
+share.shape: 画像の形
+share.shape.wide: 横長（1200×630）
+share.shape.square: 正方形（1080×1080）

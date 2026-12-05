@@ -440,6 +440,7 @@
           result={result}
           headline={shareHeadline}
           achievement={shareTitle}
+          elapsedHours={shownHours}
         />
       {/if}
     </div>

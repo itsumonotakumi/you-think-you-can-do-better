@@ -116,3 +116,11 @@ describe('shareFileName', () => {
     expect(shareFileName(card)).toBe('ytcdb-no01-nebula-executive-a.png');
   });
 });
+
+describe('buildShareCard の経過時間', () => {
+  it('経過時間があれば入れ、数でなければ省く', () => {
+    expect(buildShareCard({ ...base, elapsedHours: 36 }).elapsedHours).toBe(36);
+    expect(buildShareCard({ ...base, elapsedHours: Number.NaN }).elapsedHours).toBeUndefined();
+    expect(buildShareCard(base).elapsedHours).toBeUndefined();
+  });
+});

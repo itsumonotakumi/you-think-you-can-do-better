@@ -27,6 +27,11 @@ frame-src https://challenges.cloudflare.com
 - `https://challenges.cloudflare.com` は Turnstile 用。
 - GitHub Pages ではレスポンスヘッダを付けられないため、クリックジャッキング対策（`frame-ancestors`）は入っていない（`<meta>` の CSP では効かない指定）。
 
+`index.html` には、SNS に URL を貼ったときの画像（OGP、`og:*` と `twitter:*`）も書いてある。
+
+- 画像は `public/og.png`（1200×630）。`og:image` は絶対 URL が要るので、Cloudflare 版の `https://yattemite.pages.dev/og.png` を指す。GitHub Pages 版のページから貼っても、この画像が出る（Cloudflare 版に `og.png` が公開されていることが条件）。公開先を変えたら `index.html` の 3 か所（`og:url`、`og:image`、`twitter:image`）を直す。
+- `tests/unit/og/og-meta.test.ts` が、メタタグと画像の大きさを確かめる。
+
 ## 2. 画面一覧
 
 | ID | ファイル（`src/app/screens/`） | 内容 |

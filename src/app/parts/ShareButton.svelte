@@ -10,7 +10,8 @@
   } from '../share/data';
   import { headlineFor } from '../headline';
   import {
-    SHARE_IMAGE_HEIGHT, SHARE_IMAGE_WIDTH, canvasToBlob, renderShareCanvas,
+    SHARE_IMAGE_SHAPES, canvasToBlob, renderShareCanvas, shareImageSize,
+    type ShareImageShape,
   } from '../share/image';
   import {
     SHARE_PLATFORMS, buildPostText, type SharePlatform,
@@ -27,15 +28,18 @@
     headline?: string;
     /** #9 称号（任意） */
     achievement?: string;
+    /** 発生から経過した時間（画像の日付欄） */
+    elapsedHours?: number;
   }
 
-  let { scenario, playState, result, headline, achievement }: Props = $props();
+  let { scenario, playState, result, headline, achievement, elapsedHours }: Props = $props();
 
   let open = $state(false);
   let generating = $state(false);
   let imageReady = $state(false);
   let error = $state('');
   let platform = $state<SharePlatform>('x');
+  let shape = $state<ShareImageShape>('wide');
   let card = $state<ShareCard | null>(null);
   let blob = $state<Blob | null>(null);
   let shareAvailable = $state(false);
@@ -62,6 +66,7 @@
       url: siteUrl(),
       headline: (headline ?? '').trim() || fromHeadline,
       achievement,
+      elapsedHours,
     });
   }
 
@@ -90,6 +95,39 @@
       return;
     }
     try {
+      const size = shareImageSize(shape);
+      canvas.width = size.width;
+      canvas.height = size.height;
+      await renderShareCanvas(canvas, data);
+      if (seq !== requestSeq) return;
+      const next = await canvasToBlob(canvas);
+      if (seq !== requestSeq) return;
+      blob = next;
+      imageReady = true;
+      shareAvailable = next ? canShareFiles(next, shareFileName(data)) : false;
+    } catch {
+      if (seq === requestSeq) error = t('share.imageFailed');
+    } finally {
+      if (seq === requestSeq) generating = false;
+    }
+  }
+
+  /** 画像の形（横長・正方形）を切り替えて描き直す */
+  async function changeShape(): Promise<void> {
+    const canvas = canvasEl;
+    const data = card;
+    if (!canvas || !data) return;
+    const seq = ++requestSeq;
+    generating = true;
+    imageReady = false;
+    shareAvailable = false;
+    saved = false;
+    blob = null;
+    error = '';
+    try {
+      const size = shareImageSize(shape);
+      canvas.width = size.width;
+      canvas.height = size.height;
       await renderShareCanvas(canvas, data);
       if (seq !== requestSeq) return;
       const next = await canvasToBlob(canvas);
@@ -183,8 +221,9 @@
         <canvas
           bind:this={canvasEl}
           class="share-canvas"
-          width={SHARE_IMAGE_WIDTH}
-          height={SHARE_IMAGE_HEIGHT}
+          class:share-canvas--square={shape === 'square'}
+          width={shareImageSize('wide').width}
+          height={shareImageSize('wide').height}
         ></canvas>
       </div>
 
@@ -194,6 +233,15 @@
       {#if error}
         <p class="notice notice--warn share-error" role="alert">{error}</p>
       {/if}
+
+      <div class="share-row">
+        <label for="share-shape">{t('share.shape')}</label>
+        <select id="share-shape" class="share-shape" bind:value={shape} onchange={changeShape}>
+          {#each SHARE_IMAGE_SHAPES as value (value)}
+            <option value={value}>{t(`share.shape.${value}`)}</option>
+          {/each}
+        </select>
+      </div>
 
       <div class="share-row">
         <label for="share-platform">{t('share.platform')}</label>
@@ -283,6 +331,10 @@
     border: 1px solid var(--line);
     border-radius: 6px;
     background: #0f172a;
+  }
+  .share-canvas--square {
+    width: min(100%, 30rem);
+    margin-inline: auto;
   }
   .share-status {
     margin: 0.2rem 0;

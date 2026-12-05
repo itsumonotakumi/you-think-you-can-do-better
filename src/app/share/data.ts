@@ -22,6 +22,8 @@ export interface ShareCard {
   headline?: string;
   /** #9 称号（任意） */
   achievement?: string;
+  /** 発生から経過した時間（任意。画像の日付欄に出す） */
+  elapsedHours?: number;
 }
 
 export interface ShareSource {
@@ -36,6 +38,7 @@ export interface ShareSource {
   url?: string;
   headline?: string;
   achievement?: string;
+  elapsedHours?: number;
   /** 挿絵の置き場所。既定は Vite の base（'./'） */
   illustrationBase?: string;
 }
@@ -95,6 +98,9 @@ export function buildShareCard(source: ShareSource): ShareCard {
   };
   if (headline) card.headline = headline;
   if (achievement) card.achievement = achievement;
+  if (typeof source.elapsedHours === 'number' && Number.isFinite(source.elapsedHours)) {
+    card.elapsedHours = Math.max(0, source.elapsedHours);
+  }
   return card;
 }
 

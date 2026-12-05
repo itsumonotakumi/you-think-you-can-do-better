@@ -21,3 +21,6 @@ share.copyFailed: Could not copy. Select the post text and copy it manually.
 share.share: Share
 share.shareFailed: Could not share. Use Save image and Copy post text instead.
 share.hint: The image and post text are created on this device. Nothing is sent to a server.
+share.shape: Image shape
+share.shape.wide: Wide (1200x630)
+share.shape.square: Square (1080x1080)
