@@ -1,6 +1,6 @@
 // (5) 中断してタイトルに戻ると「続きから」が出て、再開できる
 // プレイ中は再読み込みで自動的に本編へ戻るため、タイトルへは中断操作で戻って確かめる。
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { openTitle, startNewPlay, waitForScreen } from './helpers';
 
 test.describe('続きから', () => {

@@ -1,5 +1,5 @@
 // (6) 一通り操作して、コンソールエラーが 0 件であること
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import {
   openTitle, playToEnding, startNewPlay, waitForScreen,
 } from './helpers';

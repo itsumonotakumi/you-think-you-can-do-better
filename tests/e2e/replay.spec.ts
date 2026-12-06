@@ -1,5 +1,5 @@
 // (3) 2回目のプレイでは「2回目」と再プレイの注記が出る
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import {
   DEFECT_I18N, backToTitle, openTitle, playToEnding, startNewPlay, waitForScreen,
 } from './helpers';

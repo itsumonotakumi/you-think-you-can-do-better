@@ -1,5 +1,5 @@
 // プレイ中の画面の改善（依頼 2・5・6）の確認
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import type { Page } from '@playwright/test';
 import {
   openReview, openTitle, playToEnding, startNewPlay, waitForScreen,

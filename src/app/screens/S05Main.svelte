@@ -7,7 +7,7 @@
   import { addNote, choose, currentPoint, decisionSeconds, startPress, timeoutChoice } from '../../engine';
   import { audio } from '../../audio';
   import { t, loc, notice, setLang } from '../../i18n';
-  import { loadTimer, saveProgress, saveTimer } from '../../storage';
+  import { loadTimer, loadTutorialSeen, saveProgress, saveTimer, saveTutorialSeen } from '../../storage';
   import { applyStep, errorMessage, play, resetCaptions, scenario, screen, settings } from '../store';
   import { isFirstPointInPhase, portrait, sceneImage } from '../illustrations';
   import { choiceIndexFromKey, nextFreeNoteId, relatedPostCount, voiceViews } from '../parts/logic';
@@ -20,6 +20,8 @@
   import SceneIllustration from '../parts/SceneIllustration.svelte';
   import Timeline from '../parts/Timeline.svelte';
   import NoticeLayer from '../parts/NoticeLayer.svelte';
+  import Tutorial from '../parts/Tutorial.svelte';
+  import { tourSteps, type TourStep } from '../parts/tutorial';
 
   let busy = $state(false);
   /** 上部バーの高さ。通知の位置と「状況」へのスクロールの余白に使う */
@@ -106,6 +108,10 @@
   let noteStatus = $state('');
   let voicesNoticeOpen = $state(false);
   let abortOpen = $state(false);
+  /** 本編の案内（コーチマーク）。出ている間は数字キーと制限時間を止める */
+  let tourOpen = $state(false);
+  let tabBeforeTour: 'voices' | 'notes' = 'voices';
+  const tourStepList = $derived(tourSteps(hardMode ? 'hard' : 'normal'));
   let cancelButton: HTMLButtonElement | null = $state(null);
   let lastPointId = '';
   const noticeKeys = new Set<string>();
@@ -182,8 +188,12 @@
     };
     document.addEventListener('visibilitychange', handleVisibility);
     intervalId = setInterval(countDown, 200);
+    // 初めて本編に入ったときだけ、案内を自動で出す（見終えた印は保存する）
+    if (!loadTutorialSeen() && point && !draftPending && !$play?.finished) openTour();
     const handleKey = (event: KeyboardEvent): void => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      // 案内が出ている間は、数字キーで選ばせない（案内側がキーを受ける）
+      if (tourOpen) return;
       if (abortOpen) {
         // 確認中は選択肢を選ばせない
         if (event.key === 'Escape') {
@@ -215,8 +225,8 @@
   /** 残り時間を数える。0 になったら「判断の先送り」として最も消極的な選択で進む */
   function countDown(): void {
     if (!timerRunning) return;
-    // 中断の確認中や選択の処理中、背面に回っている間は数えない
-    if (busy || abortOpen || document.hidden) {
+    // 中断の確認中・案内の表示中や選択の処理中、背面に回っている間は数えない
+    if (busy || abortOpen || tourOpen || document.hidden) {
       lastTick = null;
       return;
     }
@@ -258,6 +268,25 @@
     if (second === savedSecond) return;
     savedSecond = second;
     persistTimer();
+  }
+
+  function openTour(): void {
+    if (tourOpen) return;
+    tabBeforeTour = tab;
+    tourOpen = true;
+  }
+
+  /** 案内を閉じる。最後まで見ても、スキップしても、次からは自動では出さない */
+  function closeTour(): void {
+    saveTutorialSeen();
+    tourOpen = false;
+    tab = tabBeforeTour;
+  }
+
+  /** 狭い画面では声と記録がタブで切り替わるので、指す部品に合わせて開く */
+  function onTourStep(step: TourStep): void {
+    if (step.id === 'notes') tab = 'notes';
+    else if (step.id === 'voices') tab = 'voices';
   }
 
   /** 選んだ後は次の「状況」の先頭まで画面を戻す（下の選択肢に居続けないように） */
@@ -351,9 +380,19 @@
 {/snippet}
 
 {#snippet trail()}
-  <button type="button" class="abort" onclick={() => (abortOpen = true)}>
-    {t('sb.main.abort.button')}
-  </button>
+  <span class="trail-actions">
+    <button
+      type="button"
+      class="help"
+      data-tour-help
+      aria-label={t('tut.help.aria')}
+      title={t('tut.help.aria')}
+      onclick={openTour}
+    >?</button>
+    <button type="button" class="abort" onclick={() => (abortOpen = true)}>
+      {t('sb.main.abort.button')}
+    </button>
+  </span>
 {/snippet}
 
 <section class="main" data-screen="S05Main">
@@ -366,7 +405,7 @@
   </div>
 
   {#if hardMode && point && !draftPending}
-    <section class="timer-panel" aria-labelledby="timer-heading" data-hard-timer>
+    <section class="timer-panel" aria-labelledby="timer-heading" data-hard-timer data-tour="timer">
       <div class="timer-row">
         <h2 id="timer-heading">{t('sb.main.timer.heading')}</h2>
         <p class="timer" class:is-danger={secondsLeft <= TIMER_WARN_SECONDS} role="timer">
@@ -391,7 +430,7 @@
 
   <div class="body">
     <!-- 並び: 状況 → 世間の声 → 選択肢（状況を読み、世間の声を見てから選ぶ） -->
-    <section class="situation" aria-labelledby="situation-heading">
+    <section class="situation" aria-labelledby="situation-heading" data-tour="situation">
       <h2 id="situation-heading" tabindex="-1">{t('sb.situation.heading')}</h2>
       {#if phaseChange}
         <div class="breaking" data-part="phase-banner">
@@ -445,6 +484,7 @@
         class="panel panel--voices"
         class:active={hardMode || tab === 'voices'}
         aria-labelledby="tab-voices"
+        data-tour="voices"
       >
         <div class="panel-head">
           <h2>{t('sb.voices.heading')}</h2>
@@ -472,6 +512,7 @@
           class="panel panel--notes"
           class:active={tab === 'notes'}
           aria-labelledby="tab-notes"
+          data-tour="notes"
         >
           <h2>{t('sb.notes.heading')}</h2>
           <NotePanel
@@ -490,7 +531,7 @@
     </aside>
 
     <div class="primary-col">
-      <section class="choices" aria-labelledby="choices-heading">
+      <section class="choices" aria-labelledby="choices-heading" data-tour="choices">
         <h2 id="choices-heading">{t('sb.choices.heading')}</h2>
         {#if draftPending}
           <p class="draft-pending">{t('sb.main.draftPending')}</p>
@@ -510,6 +551,10 @@
       </section>
     </div>
   </div>
+
+  {#if tourOpen}
+    <Tutorial steps={tourStepList} onstep={onTourStep} onclose={closeTour} />
+  {/if}
 
   {#if abortOpen}
     <div class="abort-overlay">
@@ -640,6 +685,32 @@
     background: var(--card-notice);
     font-size: 0.9rem;
     line-height: 1.7;
+  }
+  .trail-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .help {
+    width: 1.9rem;
+    height: 1.9rem;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .help:hover {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+  }
+  .help:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
   }
   .abort {
     padding: 0.3rem 0.7rem;

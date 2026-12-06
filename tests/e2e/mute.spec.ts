@@ -1,5 +1,5 @@
 // どの画面からでも音を消せるボタン
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { openTitle } from './helpers';
 
 test.describe('ミュートボタン', () => {

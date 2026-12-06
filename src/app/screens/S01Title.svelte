@@ -33,6 +33,7 @@
   import { isRankingEnabled, RANKING_KEYS } from '../ranking';
   import { ACHIEVEMENTS_LABEL_KEY } from '../achievements';
   import S13Achievements from './S13Achievements.svelte';
+  import HowToPlay from './HowToPlay.svelte';
   import type { Lang, PlayState } from '../../engine/types';
   import '../styles/base.css';
 
@@ -41,6 +42,8 @@
   const rankingEnabled = isRankingEnabled();
   // 称号はタイトルの上に重ねる。開いたまま再読み込みしても戻せるよう store に持つ
   const showingAchievements = $derived($titleOverlay === 'achievements');
+  /** 「遊び方」は説明を読むだけなので、再読み込みで戻さなくてよい */
+  let showingHowTo = $state(false);
 
   const ui = $derived.by(() => {
     setLang($settings.lang);
@@ -57,6 +60,7 @@
       settings: t('sa.common.settings'),
       credits: t('sa.common.credits'),
       achievements: t(ACHIEVEMENTS_LABEL_KEY),
+      howto: t('sa.title.howto'),
       language: t('sa.common.language'),
       credit: t('sa.title.credit'),
       ranking: t(RANKING_KEYS.introLink),
@@ -165,6 +169,8 @@
       <p class="hint">{ui.resumeTarget(progress.scenarioId, progress.role)}</p>
     {/if}
 
+    <button class="btn btn--wide" data-howto-open onclick={() => (showingHowTo = true)}>{ui.howto}</button>
+
     {#if rankingEnabled}
       <button class="btn btn--wide" data-ranking-link onclick={() => screen.set('S12')}>
         {ui.ranking}
@@ -190,6 +196,10 @@
   </div>
 
   <p class="footer-note">{ui.credit}</p>
+
+  {#if showingHowTo}
+    <HowToPlay onBack={() => (showingHowTo = false)} />
+  {/if}
 
   {#if showingAchievements}
     <S13Achievements onBack={() => titleOverlay.set(null)} />

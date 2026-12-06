@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('画面が切り替わると一番上から表示される', async ({ page }) => {
   await page.goto('./');

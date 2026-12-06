@@ -1,5 +1,5 @@
 // 段階の切り替わりに出す挿絵: 画像が無くても画面が壊れないこと、狭い画面でもはみ出さないこと。
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { openTitle, startNewPlay, waitForScreen } from './helpers';
 
 /** 横スクロールが出ていないこと */

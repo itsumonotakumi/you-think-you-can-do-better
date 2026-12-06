@@ -1,5 +1,5 @@
 // 配色: 既定は白背景、設定でダークに切り替わり、再読み込み後も残る。
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { openTitle } from './helpers';
 
 test.describe('テーマ', () => {

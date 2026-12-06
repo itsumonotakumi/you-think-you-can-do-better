@@ -1,5 +1,5 @@
 // イラスト: シナリオ選択の場面画像が実際に読み込まれること。
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { openTitle, waitForScreen } from './helpers';
 
 async function openScenarioSelect(page: Page): Promise<void> {

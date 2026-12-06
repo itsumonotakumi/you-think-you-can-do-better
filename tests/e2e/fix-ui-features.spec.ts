@@ -2,7 +2,7 @@
 // #8: ランキング無効（VITE_API_BASE 未設定）では画面も通信も出ない。
 // #7: ランキングの難易度が直前のプレイで固定されず、表示・切替できる。
 // #6: シェアと称号のダイアログがモーダルになり、閉じると元の要素へフォーカスが戻る。
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   openTitle, playToEnding, prepareRankingNickname, startNewPlay, waitForScreen,
 } from './helpers';

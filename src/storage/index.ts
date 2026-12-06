@@ -404,6 +404,8 @@ export const SESSION_KEYS = {
   timers: 'ytcdb:v1:timers',
   /** プロローグで入力中の内容（再読み込みで消えないように） */
   prologueDraft: 'ytcdb:v1:prologueDraft',
+  /** 本編の案内（コーチマーク）を見終えたか。見終えると次からは自動で出さない */
+  tutorial: 'ytcdb:v1:tutorial',
 } as const;
 
 export const RESUME_SCREENS = [
@@ -624,6 +626,25 @@ export function loadPrologue(): PlayState['prologue'] | null {
 
 export function savePrologue(p: PlayState['prologue']): void {
   writeRaw(STORAGE_KEYS.prologue, JSON.stringify(p));
+}
+
+// ---------------- 本編の案内 ----------------
+/** 保存した値が「案内を見終えた」印か。読んだ値は信用せず、`{ "seen": true }` だけを認める */
+export function parseTutorialSeen(value: unknown): boolean {
+  return isRecord(value) && value.seen === true;
+}
+
+export function loadTutorialSeen(): boolean {
+  return parseTutorialSeen(parseJson(readRaw(SESSION_KEYS.tutorial)));
+}
+
+export function saveTutorialSeen(): void {
+  writeRaw(SESSION_KEYS.tutorial, JSON.stringify({ seen: true }));
+}
+
+/** 印を消す（次に本編へ入ったとき、案内をもう一度出す） */
+export function clearTutorialSeen(): void {
+  removeRaw(SESSION_KEYS.tutorial);
 }
 
 /** 全消去（確認は画面側） */

@@ -1,5 +1,5 @@
 // 本番モード（#10）: モード選択、判断ごとの残り時間、時間切れの先送り、振り返りとプレイ回数。
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { currentScreen, openReview, playToEnding, waitForScreen } from './helpers';
 
 const PROGRESS_KEY = 'ytcdb:v1:progress';

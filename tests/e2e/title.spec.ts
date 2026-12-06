@@ -1,5 +1,5 @@
 // (1) タイトル表示と注記（悪いのは犯罪者）
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { DEFECT_I18N, openTitle } from './helpers';
 
 test.describe('タイトル', () => {

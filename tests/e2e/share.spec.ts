@@ -1,5 +1,5 @@
 // 結果のシェア: 画像を生成・保存し、投稿文をコピーできる（PC幅・スマホ幅）。
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { openTitle, playToEnding, startNewPlay, waitForScreen } from './helpers';
 
 test.describe('結果のシェア', () => {

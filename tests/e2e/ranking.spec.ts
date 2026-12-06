@@ -1,5 +1,5 @@
 // #7 ランキングの導線・自動登録・削除・表示。API はモックする（ネットワークへは出ない）。
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   openReview, openTitle, playToEnding, startNewPlay, waitForScreen,
 } from './helpers';

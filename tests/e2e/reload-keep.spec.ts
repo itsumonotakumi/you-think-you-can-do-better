@@ -1,5 +1,5 @@
 // 再読み込みしても、画面・進行・結果が消えないこと。
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import {
   openReview, openTitle, playToEnding, startNewPlay, waitForScreen,
 } from './helpers';

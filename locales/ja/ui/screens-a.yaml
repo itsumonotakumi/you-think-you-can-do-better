@@ -17,6 +17,7 @@ sa.title.start: はじめる
 sa.title.continue: 続きから
 sa.title.resumeTarget: "続きから：{scenario} / {role}"
 sa.title.about: このシミュレーターについて
+sa.title.howto: 遊び方
 sa.title.soundNotice: 音が出ます。設定で音量を変えられます。
 sa.title.langJa: 日本語
 sa.title.langEn: English

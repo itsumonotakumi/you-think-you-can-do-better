@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { startNewPlay } from './helpers';
 
 test('選択肢を選ぶと「状況」まで画面が戻る', async ({ page }) => {

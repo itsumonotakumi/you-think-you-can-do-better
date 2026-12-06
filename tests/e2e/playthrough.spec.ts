@@ -1,5 +1,5 @@
 // (2) 本編を最後まで進め、エンディングと振り返りまで確認する
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import {
   DEFECT_I18N, openReview, openTitle, playToEnding, waitForScreen,
 } from './helpers';

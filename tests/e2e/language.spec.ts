@@ -1,5 +1,5 @@
 // (4) 設定で英語に切り替えると UI が英語になる
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { DEFECT_I18N, openTitle, waitForScreen } from './helpers';
 
 test.describe('言語切替', () => {

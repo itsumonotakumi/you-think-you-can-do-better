@@ -98,22 +98,24 @@
   <div class="primary">
     {@render lead?.()}
     <span class="play-count">{t('sb.play.count', { n: play.playCount })}</span>
-    <span class="clock">
-      <span class="day">{t('sb.clock.day', { day: play.clock.day })}</span>
-      <span class="time-wrap">
-        <span class="time" class:is-rolling={rollClock !== null}>{formatClock(play.clock)}</span>
-        {#if rollClock}
-          <span class="time-roll" aria-hidden="true">{formatClock(rollClock)}</span>
-        {/if}
+    <span class="clock-group" data-tour="clock">
+      <span class="clock">
+        <span class="day">{t('sb.clock.day', { day: play.clock.day })}</span>
+        <span class="time-wrap">
+          <span class="time" class:is-rolling={rollClock !== null}>{formatClock(play.clock)}</span>
+          {#if rollClock}
+            <span class="time-roll" aria-hidden="true">{formatClock(rollClock)}</span>
+          {/if}
+        </span>
       </span>
+      <span class="phase">{t(`sb.phase.${play.phase}`)}</span>
+      <span class="elapsed" data-elapsed>{t('sb.elapsed', { hours })}</span>
     </span>
-    <span class="phase">{t(`sb.phase.${play.phase}`)}</span>
-    <span class="elapsed" data-elapsed>{t('sb.elapsed', { hours })}</span>
     <span class="trail">{@render trail?.()}</span>
   </div>
 
   <div class="lower">
-    <div class="deadlines" aria-label={t('sb.deadline.heading')}>
+    <div class="deadlines" aria-label={t('sb.deadline.heading')} data-tour="deadlines">
       {#if deadlines.length === 0}
         <span class="deadline safe">{t('sb.deadline.none')}</span>
       {/if}
@@ -129,7 +131,7 @@
       {/each}
     </div>
 
-    <div class="gauges" aria-label={t('sb.gauge.section')}>
+    <div class="gauges" aria-label={t('sb.gauge.section')} data-tour="gauges">
       {#each gauges as g (g.key)}
         <div class="gauge" data-gauge={g.key} class:is-pulse={pulsing[g.key]}>
           <span class="gauge-text">
@@ -159,6 +161,13 @@
   }
   .primary {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.9rem;
+  }
+  /* 案内で「時計と経過時間」をひとまとまりで指すための枠 */
+  .clock-group {
+    display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.3rem 0.9rem;
