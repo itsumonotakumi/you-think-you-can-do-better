@@ -1,8 +1,9 @@
 # Cloudflare Pages + D1（ランキング API #7）
 # フロントは GitHub Pages 版と共通の dist をそのまま置く。
 name = "yattemite"
-# D1 などの資源は takulog のアカウントにある。別アカウントでログインしていると 7403 で止まる
-account_id = "4e2215db3bdd1bfd1813527f75792e34"
+# D1 などの資源は takulog のアカウント（4e2215db3bdd1bfd1813527f75792e34）にある。
+# Pages の設定ファイルは account_id を書けない（書くと deploy が止まる）。
+# 別アカウントでログインしているときは CLOUDFLARE_ACCOUNT_ID を環境変数で渡す
 pages_build_output_dir = "dist"
 compatibility_date = "2026-11-01"
 
